@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 import { SERVER_NAME, SERVER_VERSION, startHttp, startStdio } from "../src/index.js";
 
+/**
+ * Parses CLI arguments for the `djong-mcp` executable.
+ *
+ * @param {string[]} argv - Command-line arguments excluding the Node executable and script path.
+ * @returns {{http: boolean, port: number, host: string, help: boolean, version: boolean}} Parsed CLI options.
+ */
 function parseArgs(argv) {
   const args = {
     http: false,
@@ -48,6 +54,9 @@ function parseArgs(argv) {
   return args;
 }
 
+/**
+ * Writes CLI usage and option help text to stderr.
+ */
 function printHelp() {
   process.stderr.write(
     [
@@ -68,6 +77,11 @@ function printHelp() {
   );
 }
 
+/**
+ * Entry point for the `djong-mcp` CLI; starts either Streamable HTTP or stdio MCP transport.
+ *
+ * @returns {Promise<void>}
+ */
 async function main() {
   let parsed;
   try {

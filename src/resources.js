@@ -230,6 +230,11 @@ export const resources = [
   }
 ];
 
+/**
+ * Returns metadata for all built-in MCP resources without their content readers.
+ *
+ * @returns {Array<{uri: string, name: string, description: string, mimeType: string}>} List of resource descriptors.
+ */
 export function listResources() {
   return resources.map(({ uri, name, description, mimeType }) => ({
     uri,
@@ -239,6 +244,12 @@ export function listResources() {
   }));
 }
 
+/**
+ * Reads the content of a built-in MCP resource by its URI.
+ *
+ * @param {string} uri - Resource URI (for example, `djong://ecosystem/catalog`).
+ * @returns {{uri: string, mimeType: string, text: string} | null} Resource content object, or null if not found.
+ */
 export function readResource(uri) {
   const resource = resources.find((item) => item.uri === uri);
   if (!resource) {

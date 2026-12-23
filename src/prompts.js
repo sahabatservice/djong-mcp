@@ -105,6 +105,11 @@ export const prompts = [
   }
 ];
 
+/**
+ * Returns metadata for all built-in MCP prompts without their builder functions.
+ *
+ * @returns {Array<{name: string, description: string, arguments: Array<object>}>} List of prompt descriptors.
+ */
 export function listPrompts() {
   return prompts.map(({ name, description, arguments: promptArgs }) => ({
     name,
@@ -113,6 +118,13 @@ export function listPrompts() {
   }));
 }
 
+/**
+ * Resolves a prompt by name, validates its required arguments, and builds the prompt payload.
+ *
+ * @param {string} name - Prompt identifier to look up.
+ * @param {Record<string, unknown>} [args={}] - Argument map supplied to the prompt builder.
+ * @returns {{description: string, messages: Array<object>} | null} Built prompt object, or null if not found.
+ */
 export function getPrompt(name, args = {}) {
   const prompt = prompts.find((item) => item.name === name);
   if (!prompt) {

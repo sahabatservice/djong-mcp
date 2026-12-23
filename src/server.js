@@ -19,6 +19,15 @@ export const JSON_RPC_ERRORS = Object.freeze({
 
 const MAX_HTTP_BODY_BYTES = 1024 * 1024; // 1 MiB
 
+/**
+ * Builds a JSON-RPC 2.0 error response envelope.
+ *
+ * @param {string | number | null | undefined} id - Request identifier, normalized to null when undefined.
+ * @param {number} code - Standard JSON-RPC 2.0 error code.
+ * @param {string} message - Human-readable error description.
+ * @param {unknown} [data] - Optional structured error details.
+ * @returns {{jsonrpc: "2.0", id: string | number | null, error: {code: number, message: string, data?: unknown}}} JSON-RPC error response.
+ */
 function makeError(id, code, message, data) {
   const error = { code, message };
   if (data !== undefined) {
@@ -31,6 +40,13 @@ function makeError(id, code, message, data) {
   };
 }
 
+/**
+ * Builds a JSON-RPC 2.0 success response envelope.
+ *
+ * @param {string | number | null} id - Request identifier echoed back to the caller.
+ * @param {unknown} result - Method result payload.
+ * @returns {{jsonrpc: "2.0", id: string | number | null, result: unknown}} JSON-RPC success response.
+ */
 function makeResult(id, result) {
   return {
     jsonrpc: "2.0",

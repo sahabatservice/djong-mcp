@@ -97,6 +97,13 @@ export function validateAgainstSchema(value, schema, fieldPath = "arguments") {
   return errors;
 }
 
+/**
+ * Checks whether a value matches a JSON Schema primitive or container type.
+ *
+ * @param {unknown} value - Value to inspect.
+ * @param {string} expected - Expected JSON Schema type (`object`, `array`, `string`, `boolean`, `number`, or `integer`).
+ * @returns {boolean} True when the value matches the expected type.
+ */
 function checkType(value, expected) {
   switch (expected) {
     case "object":
@@ -116,6 +123,12 @@ function checkType(value, expected) {
   }
 }
 
+/**
+ * Converts a hyphen-, underscore-, or space-delimited identifier to camelCase.
+ *
+ * @param {string} input - Raw identifier string.
+ * @returns {string} camelCase identifier, defaulting to `"action"` if empty.
+ */
 function toCamelCase(input) {
   const parts = input.split(/[-_\s]+/).filter(Boolean);
   if (parts.length === 0) return "action";
@@ -124,11 +137,23 @@ function toCamelCase(input) {
     .join("");
 }
 
+/**
+ * Converts an identifier string to PascalCase.
+ *
+ * @param {string} input - Raw identifier string.
+ * @returns {string} PascalCase identifier.
+ */
 function toPascalCase(input) {
   const camel = toCamelCase(input);
   return camel[0].toUpperCase() + camel.slice(1);
 }
 
+/**
+ * Converts a camelCase, PascalCase, or delimited identifier to snake_case.
+ *
+ * @param {string} input - Raw identifier string.
+ * @returns {string} Lowercase snake_case identifier.
+ */
 function toSnakeCase(input) {
   return input
     .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
@@ -136,6 +161,13 @@ function toSnakeCase(input) {
     .toLowerCase();
 }
 
+/**
+ * Generates starter project file definitions for a given Djong framework or workspace.
+ *
+ * @param {string} framework - Target framework identifier (`js`, `py`, `php`, `net`, `go`, `rs`, or `djong`).
+ * @param {string} name - Validated project name.
+ * @returns {Array<{path: string, content: string}>} Relative file paths and their UTF-8 contents.
+ */
 function buildScaffoldFiles(framework, name) {
   const snake = toSnakeCase(name).replace(/[^a-z0-9_]/g, "_") || "djong_app";
   const pascal = toPascalCase(name).replace(/[^a-zA-Z0-9]/g, "") || "DjongApp";
@@ -497,6 +529,13 @@ function buildScaffoldFiles(framework, name) {
   }
 }
 
+/**
+ * Resolves a relative file path inside a base directory while rejecting null bytes and path traversal.
+ *
+ * @param {string} baseDir - Allowed root directory path.
+ * @param {string} relativeFile - Relative target path within `baseDir`.
+ * @returns {string} Verified absolute path inside `baseDir`.
+ */
 function resolveSafeSubpath(baseDir, relativeFile) {
   if (relativeFile.includes("\0") || path.isAbsolute(relativeFile)) {
     throw new Error(`Unsafe file path: ${relativeFile}`);
@@ -510,6 +549,15 @@ function resolveSafeSubpath(baseDir, relativeFile) {
   return resolvedTarget;
 }
 
+/**
+ * Generates idiomatic Zero-API RPC action code, input validation, and an MCP tool definition for a framework.
+ *
+ * @param {string} framework - Target framework identifier (`js`, `py`, `php`, `net`, `go`, or `rs`).
+ * @param {string} actionName - Action identifier name.
+ * @param {string | undefined} description - Optional human-readable description of the action.
+ * @param {Array<{name: string, type: string, required?: boolean}> | undefined} fields - Optional input field definitions.
+ * @returns {{framework: string, actionName: string, language: string, mcpToolDefinition: object, code: string}} Generated action artifact.
+ */
 function generateActionCode(framework, actionName, description, fields) {
   const camel = toCamelCase(actionName);
   const pascal = toPascalCase(actionName);
@@ -766,6 +814,13 @@ const SINK_RULES = [
   { id: "python_subprocess_shell", severity: "high", pattern: new RegExp("subprocess\\.[a-zA-Z_]+\\([^\\n]*shell\\s*=\\s*True") }
 ];
 
+/**
+ * Trims a source line and masks a matched secret token so sensitive values are not exposed in audit output.
+ *
+ * @param {string} line - Original source line containing the match.
+ * @param {string} matchText - Matched secret substring to partially redact.
+ * @returns {string} Truncated line snippet with the secret masked.
+ */
 function redactSnippet(line, matchText) {
   const safe = line.trim().slice(0, 140);
   if (!matchText || matchText.length < 8) {
@@ -775,6 +830,13 @@ function redactSnippet(line, matchText) {
   return safe.split(matchText).join(masked);
 }
 
+/**
+ * Counts key-value dependency entries inside a specific TOML table section (such as `[dependencies]`).
+ *
+ * @param {string} content - Raw TOML file content.
+ * @param {string} sectionHeader - Exact section header line to match.
+ * @returns {number} Number of dependency entries found in the section.
+ */
 function countTomlSectionDependencies(content, sectionHeader) {
   const lines = content.split(/\r?\n/);
   let inSection = false;
@@ -793,6 +855,12 @@ function countTomlSectionDependencies(content, sectionHeader) {
   return count;
 }
 
+/**
+ * Counts quoted dependency entries in a `pyproject.toml` `dependencies = [...]` array.
+ *
+ * @param {string} content - Raw `pyproject.toml` file content.
+ * @returns {number} Number of declared runtime dependencies.
+ */
 function countPyprojectDependencies(content) {
   const match = content.match(/dependencies\s*=\s*\[([\s\S]*?)\]/);
   if (!match) return 0;
@@ -803,6 +871,14 @@ function countPyprojectDependencies(content) {
   return items.length;
 }
 
+/**
+ * Recursively scans a directory for leaked secrets, committed `.env` files, SSRF literals,
+ * dangerous execution sinks, and external dependencies in package manifests.
+ *
+ * @param {string} targetDir - Directory path to audit.
+ * @param {number} [maxFiles=500] - Maximum number of files to inspect before stopping.
+ * @returns {{targetDir: string, summary: object, dependencyManifests: Array<object>, findings: Array<object>}} Structured audit report.
+ */
 function runSecurityAudit(targetDir, maxFiles = 500) {
   if (targetDir.includes("\0")) {
     throw new Error("Invalid targetDir containing null byte.");
@@ -1328,6 +1404,11 @@ export const tools = [
   }
 ];
 
+/**
+ * Returns public metadata and input schemas for all registered MCP tools.
+ *
+ * @returns {Array<{name: string, description: string, inputSchema: object}>} List of tool descriptors.
+ */
 export function listTools() {
   return tools.map(({ name, description, inputSchema }) => ({
     name,
@@ -1336,6 +1417,12 @@ export function listTools() {
   }));
 }
 
+/**
+ * Looks up a registered MCP tool definition (including its handler) by name.
+ *
+ * @param {string} name - Tool identifier.
+ * @returns {object | null} Matching tool definition, or null if not found.
+ */
 export function getTool(name) {
   return tools.find((t) => t.name === name) || null;
 }
