@@ -1,0 +1,56 @@
+{
+  "name": "@djong/mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency Model Context Protocol (MCP) server for the Djong ecosystem.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "bin": {
+    "djong-mcp": "./bin/djong-mcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "types/",
+    "LICENSE",
+    "README.md",
+    "README.id.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node ./bin/djong-mcp.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "djong",
+    "ai",
+    "agents",
+    "zero-dependency",
+    "cli",
+    "rpc"
+  ],
+  "author": "sahabatservice <sahabatservice@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahabatservice/djong-mcp.git"
+  },
+  "homepage": "https://github.com/sahabatservice/djong-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/sahabatservice/djong-mcp/issues"
+  },
+  "dependencies": {}
+}
