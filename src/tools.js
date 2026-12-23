@@ -86,7 +86,7 @@ export function validateAgainstSchema(value, schema, fieldPath = "arguments") {
 
     const props = schema.properties || {};
     for (const [key, val] of Object.entries(value)) {
-      if (props[key]) {
+      if (Object.hasOwn(props, key)) {
         errors.push(...validateAgainstSchema(val, props[key], `${fieldPath}.${key}`));
       } else if (schema.additionalProperties === false) {
         errors.push(`${fieldPath}.${key}: unexpected property`);
@@ -880,8 +880,11 @@ function countPyprojectDependencies(content) {
  * @returns {{targetDir: string, summary: object, dependencyManifests: Array<object>, findings: Array<object>}} Structured audit report.
  */
 function runSecurityAudit(targetDir, maxFiles = 500) {
-  if (targetDir.includes("\0")) {
+  if (typeof targetDir !== "string" || !targetDir.trim() || targetDir.includes("\0")) {
     throw new Error("Invalid targetDir containing null byte.");
+  }
+  if (/(?:^|[\\/])\.\.(?:[\\/]|$)/.test(targetDir)) {
+    throw new Error("Path traversal detected in targetDir.");
   }
   const resolvedRoot = path.resolve(targetDir);
   if (!fs.existsSync(resolvedRoot)) {
@@ -1261,6 +1264,9 @@ export const tools = [
 
       if (!args.targetDir || args.targetDir.includes("\0")) {
         throw new Error("A valid targetDir is required when dryRun is false.");
+      }
+      if (/(?:^|[\\/])\.\.(?:[\\/]|$)/.test(args.targetDir)) {
+        throw new Error("Path traversal detected in targetDir.");
       }
 
       const resolvedRoot = path.resolve(args.targetDir);

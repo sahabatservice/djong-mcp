@@ -18,6 +18,22 @@ export const JSON_RPC_ERRORS = Object.freeze({
 });
 
 const MAX_HTTP_BODY_BYTES = 1024 * 1024; // 1 MiB
+const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function sanitizeJson(value) {
+  if (Array.isArray(value)) {
+    return value.map(sanitizeJson);
+  }
+  if (value && typeof value === "object") {
+    const clean = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (DANGEROUS_KEYS.has(k)) continue;
+      clean[k] = sanitizeJson(v);
+    }
+    return clean;
+  }
+  return value;
+}
 
 /**
  * Builds a JSON-RPC 2.0 error response envelope.
@@ -225,7 +241,7 @@ export function createMcpServer(options = {}) {
   async function handleRaw(rawText) {
     let parsed;
     try {
-      parsed = JSON.parse(rawText);
+      parsed = sanitizeJson(JSON.parse(rawText));
     } catch {
       return makeError(null, JSON_RPC_ERRORS.PARSE_ERROR, "Parse error: invalid JSON.");
     }

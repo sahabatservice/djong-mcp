@@ -380,3 +380,40 @@ test("Streamable HTTP transport: GET /health and POST /mcp", async () => {
     await handle.close();
   }
 });
+
+test("security hardening: blocks path traversal in scaffold/audit and strips prototype-pollution keys", async () => {
+  const server = createMcpServer();
+
+  // Prototype-pollution keys stripped during raw JSON-RPC parsing
+  const protoRes = await server.handleRaw(
+    '{"jsonrpc":"2.0","id":301,"method":"tools/call","params":{"name":"djong_list_ecosystem","arguments":{"__proto__":{"polluted":true},"constructor":"bad","category":"all"}}}'
+  );
+  assert.equal(protoRes.result.isError, false);
+  assert.equal(({}).polluted, undefined);
+
+  // Path traversal rejected in djong_scaffold
+  const travScaffold = await server.handleMessage({
+    jsonrpc: "2.0",
+    id: 302,
+    method: "tools/call",
+    params: {
+      name: "djong_scaffold",
+      arguments: { framework: "js", name: "demo", targetDir: "../escape-dir", dryRun: false }
+    }
+  });
+  assert.equal(travScaffold.result.isError, true);
+  assert.match(travScaffold.result.content[0].text, /Path traversal/i);
+
+  // Path traversal rejected in djong_security_audit
+  const travAudit = await server.handleMessage({
+    jsonrpc: "2.0",
+    id: 303,
+    method: "tools/call",
+    params: {
+      name: "djong_security_audit",
+      arguments: { targetDir: "../../etc" }
+    }
+  });
+  assert.equal(travAudit.result.isError, true);
+  assert.match(travAudit.result.content[0].text, /Path traversal/i);
+});
