@@ -1,5 +1,7 @@
 # @djong/mcp
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fmcp?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/mcp)
+
 Official zero-dependency Model Context Protocol (MCP) server for the Djong ecosystem.
 
 Built strictly on the Node.js 22+ standard library (`node:http`, `node:fs`, `node:path`, `node:readline`, `node:crypto`) with zero runtime or development dependencies.

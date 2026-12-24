@@ -1,5 +1,7 @@
 # @djong/mcp
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fmcp?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/mcp)
+
 Server resmi Model Context Protocol (MCP) tanpa dependensi eksternal untuk ekosistem Djong.
 
 Dibangun sepenuhnya di atas pustaka standar Node.js 22+ (`node:http`, `node:fs`, `node:path`, `node:readline`, `node:crypto`) tanpa dependensi runtime maupun development.
